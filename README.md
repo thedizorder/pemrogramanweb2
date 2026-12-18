@@ -28,6 +28,17 @@ Jangan buka `index.html` langsung atau gunakan ekstensi Live Server: keduanya ha
 
 Backend ini untuk demonstrasi/tugas lokal. Sebelum dipublikasikan, tambahkan konfigurasi keamanan dan deployment yang sesuai untuk lingkungan produksi.
 
+## Deployment Vercel dengan PostgreSQL
+
+Backend lokal tetap menggunakan SQLite. Untuk deployment Vercel, API berjalan sebagai Python Function di `api/index.py` dan menggunakan PostgreSQL agar perubahan data tetap tersimpan antar-request.
+
+1. Import repository ini sebagai proyek di Vercel.
+2. Dari Vercel Marketplace, hubungkan database PostgreSQL seperti Neon. Pastikan environment variable koneksi tersedia sebagai `DATABASE_URL` atau `POSTGRES_URL` pada environment deployment.
+3. Deploy ulang proyek. Saat API pertama kali dipanggil, schema akan dibuat dan data dari `data/elibrary.sqlite3` (termasuk akun demo) akan diimpor satu kali.
+4. Login admin demo tetap `admin@perpus.id` / `admin123`.
+
+Jangan menaruh URL database atau kredensial di repository. Jika file SQLite demo tidak terlacak di Git, tambahkan `data/elibrary.sqlite3` sebelum deploy. Database Vercel dan database lokal adalah dua penyimpanan terpisah; perubahan lokal tidak otomatis disalin ke PostgreSQL setelah impor awal.
+
 ## Data dummy
 - **Buku:** 50 judul dengan stok dan kategori bervariasi.
 - **Anggota:** 50 anggota, termasuk Nadia Putri, Bima Pratama, dan Siti Rahma.

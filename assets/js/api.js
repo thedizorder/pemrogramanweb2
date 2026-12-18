@@ -30,7 +30,17 @@
       }
       throw new Error(`Respons backend tidak valid (HTTP ${response.status}, ${contentType || 'tipe konten tidak diketahui'}).`);
     }
-    if (!response.ok) throw new Error(payload.error || 'Permintaan gagal diproses.');
+    if (!response.ok) {
+      const backendError = payload && payload.error;
+      const message = typeof backendError === 'string'
+        ? backendError
+        : backendError && typeof backendError.message === 'string'
+          ? backendError.message
+          : backendError
+            ? JSON.stringify(backendError)
+            : 'Permintaan gagal diproses.';
+      throw new Error(message);
+    }
     return payload;
   }
 
