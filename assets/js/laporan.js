@@ -1,72 +1,70 @@
-document.addEventListener('DOMContentLoaded', () => {
+document.addEventListener('DOMContentLoaded', async () => {
   if (!window.elibraryHasRole('admin')) return;
-
   const printButton = document.querySelector('#printButton');
   const exportButton = document.querySelector('#exportButton');
   const filterButton = document.querySelector('#filterPeriodButton');
   const reportTable = document.querySelector('#reportTable');
-  const monthData = {
-    'Juli 2026': [
-      { jenis: 'Rekap Peminjaman', periode: 'Juli 2026', nilai: '1.240 transaksi', status: 'Tuntas' },
-      { jenis: 'Analisis Kategori', periode: 'Juli 2026', nilai: '42% Sains', status: 'Siap' },
-      { jenis: 'Monitoring Denda', periode: 'Juli 2026', nilai: 'Rp 3.6M', status: 'Perlu fokus' }
-    ],
-    'Agustus 2026': [
-      { jenis: 'Rekap Peminjaman', periode: 'Agustus 2026', nilai: '1.310 transaksi', status: 'Tuntas' },
-      { jenis: 'Analisis Kategori', periode: 'Agustus 2026', nilai: '45% Sains', status: 'Siap' },
-      { jenis: 'Monitoring Denda', periode: 'Agustus 2026', nilai: 'Rp 3.1M', status: 'Baik' }
-    ],
-    'September 2026': [
-      { jenis: 'Rekap Peminjaman', periode: 'September 2026', nilai: '1.420 transaksi', status: 'Tuntas' },
-      { jenis: 'Analisis Kategori', periode: 'September 2026', nilai: '48% Sains', status: 'Siap' },
-      { jenis: 'Monitoring Denda', periode: 'September 2026', nilai: 'Rp 2.8M', status: 'Baik' }
-    ]
-  };
-
-  const monthOrder = Object.keys(monthData);
+  let reports = [];
+  let reportData;
   let monthIndex = 0;
 
-  function renderReportTable(monthName) {
-    if (!reportTable) return;
+  const formatMonth = (value) => {
+    const [year, month] = value.split('-').map(Number);
+    return new Intl.DateTimeFormat('id-ID', { month: 'long', year: 'numeric' })
+      .format(new Date(year, month - 1, 1));
+  };
+  const renderReportTable = () => {
+    const month = reports[monthIndex];
+    const body = reportTable.querySelector('tbody');
+    const fragment = document.createDocumentFragment();
+    if (month) {
+      [
+        ['Rekap Peminjaman', `${month.loans} transaksi`, 'Tuntas', 'success'],
+        ['Pengembalian', `${month.returned} transaksi`, 'Tercatat', 'info'],
+        ['Peminjaman Terlambat', `${month.overdue} transaksi`, month.overdue ? 'Perlu fokus' : 'Baik', month.overdue ? 'warning' : 'success']
+      ].forEach(([type, value, state, badgeClass]) => {
+        const row = document.createElement('tr');
+        row.dataset.row = '';
+        [type, formatMonth(month.month), value].forEach((text) => {
+          const cell = document.createElement('td');
+          cell.textContent = text;
+          row.appendChild(cell);
+        });
+        const statusCell = document.createElement('td');
+        const badge = document.createElement('span');
+        badge.className = `badge ${badgeClass}`;
+        badge.textContent = state;
+        statusCell.appendChild(badge);
+        row.appendChild(statusCell);
+        fragment.appendChild(row);
+      });
+    }
+    body.replaceChildren(fragment);
+    filterButton.textContent = month ? `Filter Bulan (${formatMonth(month.month)})` : 'Belum ada transaksi';
+    filterButton.disabled = reports.length < 2;
+  };
 
-    const rows = monthData[monthName] || monthData[monthOrder[0]];
-    const tableBody = reportTable.querySelector('tbody');
-
-    tableBody.innerHTML = rows.map((row) => {
-      const statusClass = row.status === 'Tuntas' || row.status === 'Baik' || row.status === 'Siap' ? 'success' : row.status === 'Perlu fokus' ? 'warning' : 'info';
-      return `
-        <tr data-row>
-          <td>${row.jenis}</td>
-          <td>${row.periode}</td>
-          <td>${row.nilai}</td>
-          <td><span class="badge ${statusClass}">${row.status}</span></td>
-        </tr>
-      `;
-    }).join('');
+  try {
+    reportData = await window.elibraryApi.request('/api/reports');
+    reports = reportData.reports;
+    document.getElementById('reportTotalLoans').textContent = reportData.totalLoans.toLocaleString('id-ID');
+    document.getElementById('reportReturned').textContent = reportData.totalReturned.toLocaleString('id-ID');
+    document.getElementById('reportOverdue').textContent = reportData.overdue.toLocaleString('id-ID');
+    document.getElementById('reportTopCategory').textContent = reportData.categories[0]?.category || '—';
+    renderReportTable();
+  } catch (error) {
+    window.alert(`Gagal memuat laporan: ${error.message}`);
   }
-
-  renderReportTable(monthOrder[monthIndex]);
 
   if (filterButton) {
     filterButton.addEventListener('click', () => {
-      monthIndex = (monthIndex + 1) % monthOrder.length;
-      const selectedMonth = monthOrder[monthIndex];
-      renderReportTable(selectedMonth);
-      filterButton.textContent = `Filter Bulan (${selectedMonth})`;
+      if (!reports.length) return;
+      monthIndex = (monthIndex + 1) % reports.length;
+      renderReportTable();
     });
   }
-
-  if (printButton) {
-    printButton.addEventListener('click', () => window.print());
-  }
-
-  if (exportButton) {
-    exportButton.addEventListener('click', () => {
-      const table = document.querySelector('#reportTable');
-      const selectedMonth = monthOrder[monthIndex];
-      if (table) {
-        window.exportTableToCsv(table, `laporan-${selectedMonth.toLowerCase().replace(/\s+/g, '-')}.csv`);
-      }
-    });
-  }
+  printButton?.addEventListener('click', () => window.print());
+  exportButton?.addEventListener('click', () => {
+    window.exportTableToCsv(reportTable, `laporan-${reports[monthIndex]?.month || 'perpustakaan'}.csv`);
+  });
 });

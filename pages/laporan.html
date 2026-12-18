@@ -64,23 +64,23 @@
             <div class="grid-4">
               <div class="card stat-card">
                 <div class="stat-label">Jumlah Peminjaman</div>
-                <div class="stat-value">1.240</div>
-                <div class="stat-meta">Bulan ini</div>
+                <div class="stat-value" id="reportTotalLoans">0</div>
+                <div class="stat-meta">Seluruh transaksi</div>
               </div>
               <div class="card stat-card">
                 <div class="stat-label">Pengembalian</div>
-                <div class="stat-value">1.105</div>
-                <div class="stat-meta">Tepat waktu</div>
+                <div class="stat-value" id="reportReturned">0</div>
+                <div class="stat-meta">Telah dikembalikan</div>
               </div>
               <div class="card stat-card">
-                <div class="stat-label">Denda</div>
-                <div class="stat-value">Rp 3.6M</div>
-                <div class="stat-meta">Target tunai bulanan</div>
+                <div class="stat-label">Terlambat</div>
+                <div class="stat-value" id="reportOverdue">0</div>
+                <div class="stat-meta">Belum dikembalikan melewati jatuh tempo</div>
               </div>
               <div class="card stat-card">
                 <div class="stat-label">Koleksi Populer</div>
-                <div class="stat-value">Top 25</div>
-                <div class="stat-meta">Sains & teknologi</div>
+                <div class="stat-value" id="reportTopCategory">—</div>
+                <div class="stat-meta">Kategori dengan stok terbanyak</div>
               </div>
             </div>
 
@@ -93,32 +93,14 @@
                   <th>Status</th>
                 </tr>
               </thead>
-              <tbody>
-                <tr data-row>
-                  <td>Rekap Peminjaman</td>
-                  <td>Juli 2026</td>
-                  <td>1.240 transaksi</td>
-                  <td><span class="badge success">Tuntas</span></td>
-                </tr>
-                <tr data-row>
-                  <td>Analisis Kategori</td>
-                  <td>Juli 2026</td>
-                  <td>42% Sains</td>
-                  <td><span class="badge info">Siap</span></td>
-                </tr>
-                <tr data-row>
-                  <td>Monitoring Denda</td>
-                  <td>Juli 2026</td>
-                  <td>Rp 3.6M</td>
-                  <td><span class="badge warning">Perlu fokus</span></td>
-                </tr>
-              </tbody>
+              <tbody></tbody>
             </table>
           </div>
         </section>
       </main>
     </div>
 
+    <script src="../assets/js/api.js"></script>
     <script src="../assets/js/main.js"></script>
     <script src="../assets/js/laporan.js"></script>
   </body>

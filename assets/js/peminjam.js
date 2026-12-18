@@ -1,16 +1,4 @@
-const BORROWER_STORAGE_KEY = 'elibrary_loans';
 const DAY_IN_MILLISECONDS = 24 * 60 * 60 * 1000;
-
-function readBorrowerLoans() {
-  const storedLoans = localStorage.getItem(BORROWER_STORAGE_KEY);
-  if (!storedLoans) return [];
-
-  const loans = JSON.parse(storedLoans);
-  if (!Array.isArray(loans) || loans.some((loan) => !loan || typeof loan !== 'object' || Array.isArray(loan))) {
-    throw new Error('Data peminjaman tidak valid.');
-  }
-  return loans;
-}
 
 function parseLocalDate(value) {
   if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return null;
@@ -162,12 +150,12 @@ document.addEventListener('DOMContentLoaded', () => {
       : 'Ubah kata kunci pencarian atau filter status untuk melihat data lainnya.';
   };
 
-  const loadLoans = () => {
+  const loadLoans = async () => {
     try {
-      loans = readBorrowerLoans();
+      const result = await window.elibraryApi.request('/api/loans');
+      loans = result.loans;
       const today = new Date();
       todayTimestamp = Date.UTC(today.getFullYear(), today.getMonth(), today.getDate());
-      if (todayTimestamp === null) throw new Error('Tanggal hari ini tidak dapat dibaca.');
       updateSummary();
       renderLoans();
       setStatus('');
@@ -180,9 +168,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
   searchField.addEventListener('input', renderLoans);
   statusFilter.addEventListener('change', renderLoans);
-  window.addEventListener('storage', (event) => {
-    if (event.key === BORROWER_STORAGE_KEY) loadLoans();
-  });
   document.getElementById('exportBorrowers').addEventListener('click', () => {
     window.exportTableToCsv(document.getElementById('borrowerTable'), 'daftar-peminjam.csv');
   });

@@ -8,16 +8,32 @@ Proyek ini dibuat untuk memenuhi tugas Milestone 1 sampai Milestone 3 dalam peng
 - `assets/` berisi style dan script JavaScript
 
 ## Cara menjalankan
-Buka file `index.html` secara langsung di browser, atau jalankan server lokal:
+Gunakan Python 3.10+ untuk menjalankan backend API dan server web:
 
 ```bash
-python -m http.server 8000
+python server.py
 ```
 
-Lalu buka `http://localhost:8000`.
+Buka `http://localhost:8000`. Database SQLite dibuat otomatis di `data/elibrary.sqlite3` saat server pertama kali dijalankan, lalu diisi dengan data demo.
+Jangan buka `index.html` langsung atau gunakan ekstensi Live Server: keduanya hanya menyajikan file statis dan tidak menjalankan endpoint API.
 
 ## Akses admin dan anggota
 - Login admin demo: `admin@perpus.id` / `admin123`
+- Login anggota demo: `nadia@perpus.id` / `anggota123`
+- Akun anggota dummy lainnya (termasuk `anggota004@perpus.id` hingga `anggota050@perpus.id`) memakai password `anggota123`.
 - Anggota dapat mendaftar dan masuk melalui tab **Daftar Anggota** dan **Login Anggota** di halaman login.
 - Anggota yang masuk dapat mengajukan buku dari portal anggota. Admin dapat menyetujui atau menolak permintaan melalui menu **Permintaan & Peminjaman**.
-- Data autentikasi dan transaksi saat ini disimpan di `localStorage` browser untuk keperluan demo. Data tidak tersinkron antar-browser atau antarperangkat dan belum sesuai untuk penggunaan produksi.
+- Data buku, anggota, akun, permintaan, dan peminjaman disimpan di SQLite dan dipakai bersama oleh semua browser yang tersambung ke server.
+- Hapus file database `data/elibrary.sqlite3` ketika server berhenti untuk membuat ulang database dan data dummy pada startup berikutnya.
+
+Backend ini untuk demonstrasi/tugas lokal. Sebelum dipublikasikan, tambahkan konfigurasi keamanan dan deployment yang sesuai untuk lingkungan produksi.
+
+## Data dummy
+- **Buku:** 50 judul dengan stok dan kategori bervariasi.
+- **Anggota:** 50 anggota, termasuk Nadia Putri, Bima Pratama, dan Siti Rahma.
+- Nama anggota dummy menggunakan nama Indonesia yang umum; data ini bukan identitas orang tertentu.
+- **Peminjaman:** 50 transaksi, mencakup transaksi aktif, terlambat, dan selesai.
+- **Permintaan:** 50 permintaan dengan status menunggu, disetujui, dan ditolak.
+- Seed mengisi tabel hingga setidaknya 50 baris saat server dimulai, tanpa menghapus data yang sudah ada.
+
+Backend menyimpan data dalam tabel `users`, `members`, `books`, `loans`, `loan_requests`, dan `app_meta`. Password disimpan sebagai hash, bukan teks biasa.
