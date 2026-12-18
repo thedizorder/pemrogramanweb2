@@ -408,7 +408,7 @@ class handler(BaseHTTPRequestHandler):
             path = self.route_path()
             data = self.read_json() if self.command in ("POST", "PUT", "PATCH") else {}
             with open_database() as db:
-                result, status = self.handle_request(db, path, data)
+                result, status = self.route_api_request(db, path, data)
             self.send_json(result, status)
         except ApiError as error:
             self.send_json({"error": error.message}, error.status)
@@ -423,7 +423,7 @@ class handler(BaseHTTPRequestHandler):
             LOGGER.exception("Unhandled API request error")
             self.send_json({"error": "Terjadi kesalahan pada server API."}, 500)
 
-    def handle_request(self, db, path, data):
+    def route_api_request(self, db, path, data):
         method = self.command
         if method == "POST" and path == "/auth/login":
             require_fields(data, ("email", "password", "role"))
