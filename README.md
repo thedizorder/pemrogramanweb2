@@ -14,7 +14,7 @@ Gunakan Python 3.10+ untuk menjalankan backend API dan server web:
 python server.py
 ```
 
-Buka `http://localhost:8000`. Database SQLite dibuat otomatis di `data/elibrary.sqlite3` saat server pertama kali dijalankan, lalu diisi dengan data demo.
+Buka `http://localhost:8000`. File database SQLite berisi data demo disertakan di `data/elibrary.sqlite3`; jika file dihapus, server akan membuat database dan mengisinya kembali saat dijalankan.
 Jangan buka `index.html` langsung atau gunakan ekstensi Live Server: keduanya hanya menyajikan file statis dan tidak menjalankan endpoint API.
 
 ## Akses admin dan anggota
